@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "QR Camera - Camera Bypass Scanner",
-  "version": "1.0.1",
-  "description": "Bypass webcam stream with auto-generated QR Code for automated barcode/QR testing in Opera, Chrome, Firefox.",
+  "name": "Qando - Virtual QR Camera",
+  "version": "1.1.0",
+  "description": "Bypass webcam stream with auto-generated QR Code for instant barcode/QR QA testing in Chrome, Opera, Edge, and Firefox.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -15,7 +15,7 @@
       "48": "icons/icon48.png",
       "128": "icons/icon128.png"
     },
-    "default_title": "QR Camera"
+    "default_title": "Qando"
   },
   "background": {
     "service_worker": "background/service-worker.js"
@@ -47,7 +47,9 @@
         "content/inject.js",
         "lib/qrcode.min.js",
         "popup/qrcode.min.js",
-        "test/test-scanner.html"
+        "test/test-scanner.html",
+        "welcome/welcome.html",
+        "icons/icon.svg"
       ],
       "matches": ["<all_urls>"]
     }

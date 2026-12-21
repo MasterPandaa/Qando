@@ -12,6 +12,7 @@
         'text',
         'qrDataUrl',
         'showWatermark',
+        'showBadge',
         'scanEffect'
       ]);
       return {
@@ -19,6 +20,7 @@
         text: data.text ?? 'SAMPLE-QR-001',
         qrDataUrl: data.qrDataUrl ?? '',
         showWatermark: data.showWatermark ?? true,
+        showBadge: data.showBadge ?? true,
         scanEffect: data.scanEffect ?? 'clean'
       };
     } catch (e) {

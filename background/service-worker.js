@@ -11,11 +11,12 @@ const DEFAULT_STATE = {
     "BATCH-2026-X01"
   ],
   showWatermark: true,
+  showBadge: true,
   scanEffect: "clean", // "clean" or "laser"
   autoReload: true
 };
 
-chrome.runtime.onInstalled.addListener(async () => {
+chrome.runtime.onInstalled.addListener(async (details) => {
   const existing = await chrome.storage.local.get(null);
   const toInit = {};
   for (const [key, value] of Object.entries(DEFAULT_STATE)) {
@@ -27,6 +28,11 @@ chrome.runtime.onInstalled.addListener(async () => {
     await chrome.storage.local.set(toInit);
   }
   await updateBadge(existing.enabled ?? DEFAULT_STATE.enabled);
+
+  // Open Qando Welcome Page on first install
+  if (details && details.reason === "install") {
+    chrome.tabs.create({ url: chrome.runtime.getURL("welcome/welcome.html") });
+  }
 });
 
 // Update badge on startup
@@ -60,6 +66,11 @@ async function updateBadge(isEnabled) {
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === "OPEN_TEST_PAGE") {
     chrome.tabs.create({ url: chrome.runtime.getURL("test/test-scanner.html") });
+    sendResponse({ success: true });
+    return true;
+  }
+  if (message.action === "OPEN_WELCOME_PAGE") {
+    chrome.tabs.create({ url: chrome.runtime.getURL("welcome/welcome.html") });
     sendResponse({ success: true });
     return true;
   }

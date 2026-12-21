@@ -1,0 +1,286 @@
+/* Qando — Shared Living SVG Mascot Choreography & Zero-Jump State Transitions */
+
+.qando-mascot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+}
+
+.qando-mascot .pivot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.qando-mascot .pivot-ear-l {
+  transform-box: fill-box;
+  transform-origin: 75% 75%;
+}
+
+.qando-mascot .pivot-ear-r {
+  transform-box: fill-box;
+  transform-origin: 25% 75%;
+}
+
+/* ==================== LAYERED SMOOTH TRANSITIONS ==================== */
+/* Outer .m-head runs continuous idle float; inner .m-react handles click/scan lift via CSS transition so state changes NEVER snap or lose float phase */
+.qando-mascot .m-react {
+  transform: translateY(0px) scale(1);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.qando-mascot .m-shadow-react {
+  transform: scaleX(1);
+  opacity: 1;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  will-change: transform, opacity;
+}
+
+.qando-mascot .m-ear-pose-l,
+.qando-mascot .m-ear-pose-r {
+  transform: rotate(0deg) translateY(0px);
+  transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.qando-mascot .m-eye-open {
+  opacity: 1;
+  transform: scaleY(1);
+  transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.qando-mascot .m-eye-wink {
+  opacity: 0;
+  transform: scale(0.78) translateY(2px);
+  transition: opacity 0.24s ease, transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.qando-mascot .m-eye-sleep {
+  opacity: 0;
+  transform: scaleY(0.5);
+  transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.qando-mascot .m-qr-core {
+  transform: scale(1);
+  transition: fill 0.32s ease, transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease;
+}
+
+.qando-mascot .m-monocle-ring {
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.28s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.28s ease;
+}
+
+.qando-mascot .m-scan-beam {
+  opacity: 0;
+  transition: opacity 0.26s ease;
+  will-change: transform, opacity;
+}
+
+.qando-mascot .m-zzz {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+/* ==================== KEYFRAMES (ISOLATED PER LAYER) ==================== */
+@keyframes qandoFloatLive {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(-0.5deg); }
+}
+
+@keyframes qandoShadowLive {
+  0%, 100% { transform: scaleX(1); opacity: 0.28; }
+  50% { transform: scaleX(0.86); opacity: 0.15; }
+}
+
+@keyframes qandoBlink {
+  0%, 42%, 48%, 100% { transform: scaleY(1); }
+  45% { transform: scaleY(0.08); }
+}
+
+@keyframes qandoPupilLook {
+  0%, 34%, 100% { transform: translate(0px, 0px); }
+  44%, 64% { transform: translate(1.8px, -0.8px); }
+  74%, 88% { transform: translate(-1.5px, 0.7px); }
+}
+
+@keyframes qandoEarTwitchL {
+  0%, 82%, 100% { transform: rotate(0deg); }
+  87% { transform: rotate(-7deg); }
+  93% { transform: rotate(3deg); }
+}
+
+@keyframes qandoEarTwitchR {
+  0%, 84%, 100% { transform: rotate(0deg); }
+  89% { transform: rotate(7deg); }
+  95% { transform: rotate(-3deg); }
+}
+
+@keyframes qandoCoreBreathe {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.74; transform: scale(0.92); }
+}
+
+@keyframes qandoFloatSleep {
+  0%, 100% { transform: translateY(2px) scaleY(0.985); }
+  50% { transform: translateY(5px) scaleY(0.965); }
+}
+
+@keyframes qandoShadowSleep {
+  0%, 100% { transform: scaleX(1.04); opacity: 0.28; }
+  50% { transform: scaleX(1.1); opacity: 0.34; }
+}
+
+@keyframes qandoZzzRise {
+  0% { transform: translate(0px, 4px) scale(0.82); opacity: 0; }
+  25% { opacity: 0.9; }
+  80% { opacity: 0.75; }
+  100% { transform: translate(5px, -11px) scale(1.06); opacity: 0; }
+}
+
+@keyframes qandoScanBeamSweep {
+  0% { transform: translateY(-9px); }
+  100% { transform: translateY(9px); }
+}
+
+@keyframes qandoRingPulse {
+  0%, 100% { opacity: 0.88; transform: scale(1); }
+  50% { opacity: 0.42; transform: scale(1.08); }
+}
+
+/* ==================== STATE: OFF (SLEEP / STANDBY) ==================== */
+.qando-mascot[data-state="off"] .m-head {
+  animation: qandoFloatSleep 4.2s ease-in-out infinite;
+}
+
+.qando-mascot[data-state="off"] .m-shadow {
+  animation: qandoShadowSleep 4.2s ease-in-out infinite;
+}
+
+.qando-mascot[data-state="off"] .m-ear-pose-l {
+  transform: rotate(-10deg) translateY(2px);
+}
+
+.qando-mascot[data-state="off"] .m-ear-pose-r {
+  transform: rotate(10deg) translateY(2px);
+}
+
+.qando-mascot[data-state="off"] .m-eye-open {
+  opacity: 0;
+  transform: scaleY(0.15);
+}
+
+.qando-mascot[data-state="off"] .m-eye-sleep {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.qando-mascot[data-state="off"] .m-qr-core {
+  fill: #64748b;
+  opacity: 0.72;
+  transform: scale(0.86);
+}
+
+.qando-mascot[data-state="off"] .m-zzz {
+  animation: qandoZzzRise 2.8s ease-in-out infinite;
+}
+
+/* ==================== STATE: LIVE (ACTIVE / READY) ==================== */
+.qando-mascot[data-state="live"] .m-head {
+  animation: qandoFloatLive 3.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.qando-mascot[data-state="live"] .m-shadow {
+  animation: qandoShadowLive 3.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.qando-mascot[data-state="live"] .m-ear-l {
+  animation: qandoEarTwitchL 5.4s ease-in-out infinite;
+}
+
+.qando-mascot[data-state="live"] .m-ear-r {
+  animation: qandoEarTwitchR 5.4s ease-in-out infinite;
+}
+
+.qando-mascot[data-state="live"] .m-eye-open {
+  animation: qandoBlink 4.4s ease-in-out infinite;
+}
+
+.qando-mascot[data-state="live"] .m-pupil {
+  animation: qandoPupilLook 6.2s ease-in-out infinite;
+}
+
+.qando-mascot[data-state="live"] .m-qr-core {
+  animation: qandoCoreBreathe 2.2s ease-in-out infinite;
+}
+
+/* ==================== STATE: SCAN (GENERATING / DETECTED) ==================== */
+/* Keeps .m-head & .m-shadow on the exact same continuous float loop so live <-> scan never restarts or jumps! */
+.qando-mascot[data-state="scan"] .m-head {
+  animation: qandoFloatLive 3.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.qando-mascot[data-state="scan"] .m-shadow {
+  animation: qandoShadowLive 3.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.qando-mascot[data-state="scan"] .m-react {
+  transform: translateY(-4px) scale(1.035);
+}
+
+.qando-mascot[data-state="scan"] .m-shadow-react {
+  transform: scaleX(0.86);
+  opacity: 0.72;
+}
+
+.qando-mascot[data-state="scan"] .m-ear-pose-l {
+  transform: rotate(-7deg) translateY(-1.5px);
+}
+
+.qando-mascot[data-state="scan"] .m-ear-pose-r {
+  transform: rotate(7deg) translateY(-1.5px);
+}
+
+.qando-mascot[data-state="scan"] .m-eye-open {
+  opacity: 0;
+  transform: scaleY(0.15);
+}
+
+.qando-mascot[data-state="scan"] .m-eye-wink {
+  opacity: 1;
+  transform: scale(1) translateY(0px);
+}
+
+.qando-mascot[data-state="scan"] .m-qr-core {
+  fill: #10b981;
+  transform: scale(1.14);
+}
+
+.qando-mascot[data-state="scan"] .m-monocle-ring {
+  opacity: 1;
+  stroke: #34d399;
+  animation: qandoRingPulse 1s ease-in-out infinite;
+}
+
+.qando-mascot[data-state="scan"] .m-scan-beam {
+  opacity: 1;
+  animation: qandoScanBeamSweep 0.65s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+
+/* Keep transitions smooth under OS reduced-motion; calm only continuous ambient bobbing */
+@media (prefers-reduced-motion: reduce) {
+  .qando-mascot[data-state="live"] .m-head,
+  .qando-mascot[data-state="live"] .m-shadow,
+  .qando-mascot[data-state="live"] .m-ear-l,
+  .qando-mascot[data-state="live"] .m-ear-r,
+  .qando-mascot[data-state="live"] .m-pupil,
+  .qando-mascot[data-state="off"] .m-head,
+  .qando-mascot[data-state="off"] .m-shadow,
+  .qando-mascot[data-state="scan"] .m-head,
+  .qando-mascot[data-state="scan"] .m-shadow {
+    animation: none;
+  }
+}

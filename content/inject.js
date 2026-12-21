@@ -17,6 +17,7 @@
     text: 'SAMPLE-QR-001',
     qrDataUrl: '',
     showWatermark: true,
+    showBadge: true,
     scanEffect: 'clean'
   };
 
@@ -151,14 +152,14 @@
         ctx.save();
         const beamY = cardY + laserY;
         const grad = ctx.createLinearGradient(0, beamY - 8, 0, beamY + 8);
-        grad.addColorStop(0, 'rgba(225, 6, 0, 0)');
-        grad.addColorStop(0.5, 'rgba(225, 6, 0, 0.45)');
-        grad.addColorStop(1, 'rgba(225, 6, 0, 0)');
+        grad.addColorStop(0, 'rgba(16, 185, 129, 0)');
+        grad.addColorStop(0.5, 'rgba(16, 185, 129, 0.42)');
+        grad.addColorStop(1, 'rgba(16, 185, 129, 0)');
 
         ctx.fillStyle = grad;
         ctx.fillRect(cardX, beamY - 8, cardSize, 16);
 
-        ctx.strokeStyle = 'rgba(225, 6, 0, 0.85)';
+        ctx.strokeStyle = 'rgba(5, 150, 105, 0.9)';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(cardX, beamY);
@@ -168,16 +169,16 @@
       }
     } else {
       // Fallback placeholder
-      ctx.fillStyle = '#0F172A';
+      ctx.fillStyle = '#14171D';
       ctx.font = 'bold 28px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('QR CAMERA BYPASS ACTIVE', CANVAS_WIDTH / 2, cardY + cardSize / 2 - 30);
+      ctx.fillText('QANDO VIRTUAL CAMERA ACTIVE', CANVAS_WIDTH / 2, cardY + cardSize / 2 - 30);
 
-      ctx.fillStyle = '#64748B';
+      ctx.fillStyle = '#526071';
       ctx.font = '20px sans-serif';
-      ctx.fillText('Buka Ekstensi untuk Generate QR Code', CANVAS_WIDTH / 2, cardY + cardSize / 2 + 10);
+      ctx.fillText('Buka Ekstensi Qando untuk Generate QR Code', CANVAS_WIDTH / 2, cardY + cardSize / 2 + 10);
 
-      ctx.fillStyle = '#E10600';
+      ctx.fillStyle = '#059669';
       ctx.font = '16px monospace';
       ctx.fillText(`Text: "${config.text}"`, CANVAS_WIDTH / 2, cardY + cardSize / 2 + 50);
     }
@@ -186,17 +187,17 @@
     if (config.showWatermark) {
       // Top status badge
       ctx.save();
-      const badgeText = '● QR CAMERA VIRTUAL BYPASS';
+      const badgeText = '● QANDO VIRTUAL CAMERA';
       ctx.font = 'bold 16px sans-serif';
       const textWidth = ctx.measureText(badgeText).width;
       const bX = (CANVAS_WIDTH - textWidth - 40) / 2;
 
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.fillStyle = 'rgba(20, 23, 29, 0.88)';
       ctx.beginPath();
       ctx.roundRect(bX, 16, textWidth + 40, 34, 17);
       ctx.fill();
 
-      ctx.fillStyle = '#22C55E';
+      ctx.fillStyle = '#10B981';
       ctx.beginPath();
       ctx.arc(bX + 18, 33, 5, 0, Math.PI * 2);
       ctx.fill();
@@ -239,7 +240,7 @@
   // Floating On-Screen Notification Pill
   let badgeEl = null;
   function updateOnScreenBadge() {
-    if (!config.enabled) {
+    if (!config.enabled || config.showBadge === false) {
       if (badgeEl) badgeEl.remove();
       badgeEl = null;
       return;
@@ -254,30 +255,75 @@
         bottom: 16px;
         right: 16px;
         z-index: 2147483647;
-        background: #0f172a;
+        background: #14171d;
         color: #f8fafc;
-        border: 1px solid rgba(225, 6, 0, 0.6);
-        border-radius: 20px;
-        padding: 6px 14px;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        font-size: 11px;
+        border: 1px solid rgba(16, 185, 129, 0.45);
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+        font-size: 12px;
         font-weight: 600;
         display: flex;
         align-items: center;
         gap: 8px;
-        box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+        box-shadow: 0 6px 20px rgba(20, 23, 29, 0.28);
         pointer-events: auto;
         cursor: default;
-        transition: opacity 0.3s ease;
+        transition: opacity 0.25s ease;
       `;
       document.body.appendChild(badgeEl);
     }
 
     const shortText = config.text ? (config.text.length > 20 ? config.text.substring(0, 18) + '...' : config.text) : 'None';
-    badgeEl.innerHTML = `
-      <span style="width: 8px; height: 8px; background: #22c55e; border-radius: 50%; box-shadow: 0 0 6px #22c55e;"></span>
-      <span>QR Camera: <b style="color: #ff6b66;">${shortText}</b></span>
+
+    // Safe DOM construction (prevents TrustedHTML / Trusted Types CSP violations on sites like Google)
+    while (badgeEl.firstChild) {
+      badgeEl.removeChild(badgeEl.firstChild);
+    }
+
+    const dot = document.createElement('span');
+    dot.style.cssText = 'width: 8px; height: 8px; background: #10b981; border-radius: 50%; flex-shrink: 0;';
+
+    const textSpan = document.createElement('span');
+    textSpan.appendChild(document.createTextNode('Qando: '));
+
+    const boldText = document.createElement('b');
+    boldText.style.color = '#34d399';
+    boldText.textContent = shortText;
+    textSpan.appendChild(boldText);
+
+    const closeBtn = document.createElement('button');
+    closeBtn.id = 'qr-camera-close-pill';
+    closeBtn.title = 'Sembunyikan dialog';
+    closeBtn.textContent = '×';
+    closeBtn.style.cssText = `
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 0 0 4px;
+      margin-left: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s;
     `;
+
+    closeBtn.onmouseenter = () => { closeBtn.style.color = '#f8fafc'; };
+    closeBtn.onmouseleave = () => { closeBtn.style.color = '#94a3b8'; };
+    closeBtn.onclick = (e) => {
+      e.stopPropagation();
+      if (badgeEl) {
+        badgeEl.remove();
+        badgeEl = null;
+      }
+    };
+
+    badgeEl.appendChild(dot);
+    badgeEl.appendChild(textSpan);
+    badgeEl.appendChild(closeBtn);
   }
 
   // Core Interceptor Handler
@@ -289,8 +335,8 @@
       return origMethod.call(targetContext, constraints);
     }
 
-    console.info('%c[QR Camera] 🎥 CAMERA BYPASS ACTIVE!', 'background: #e10600; color: white; font-weight: bold; padding: 4px 8px; border-radius: 4px;');
-    console.info('[QR Camera] Feeding virtual QR Code stream for text:', config.text);
+    console.info('%c[Qando] Virtual QR Camera active', 'background: #059669; color: #ffffff; font-weight: bold; padding: 4px 8px; border-radius: 4px;');
+    console.info('[Qando] Streaming virtual QR Code for text:', config.text);
 
     // Initial render
     renderFrame();
@@ -383,7 +429,7 @@
           deviceId: 'qr-camera-virtual-id',
           groupId: 'qr-camera-group',
           kind: 'videoinput',
-          label: 'QR Camera (Virtual Webcam)',
+          label: 'Qando (Virtual QR Camera)',
           toJSON: function () { return this; }
         };
         return [virtualDevice, ...devices.filter((d) => d.deviceId !== 'qr-camera-virtual-id')];
@@ -403,7 +449,7 @@
           deviceId: 'qr-camera-virtual-id',
           groupId: 'qr-camera-group',
           kind: 'videoinput',
-          label: 'QR Camera (Virtual Webcam)',
+          label: 'Qando (Virtual QR Camera)',
           toJSON: function () { return this; }
         };
         return [virtualDevice, ...devices.filter((d) => d.deviceId !== 'qr-camera-virtual-id')];

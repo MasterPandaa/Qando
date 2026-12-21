@@ -1,61 +1,76 @@
-// QR Camera - Popup Logic
+// Qando - Popup Controller
 
 document.addEventListener('DOMContentLoaded', async () => {
-  // DOM Elements
   const toggleBypass = document.getElementById('toggleBypass');
   const statusLabel = document.getElementById('statusLabel');
+  const popupMascot = document.getElementById('popupMascot');
   const qrTextInput = document.getElementById('qrTextInput');
   const btnClear = document.getElementById('btnClear');
   const btnGenerate = document.getElementById('btnGenerate');
   const qrContainer = document.getElementById('qrContainer');
-  const qrPlaceholder = document.getElementById('qrPlaceholder');
   const streamIndicator = document.getElementById('streamIndicator');
   const charCount = document.getElementById('charCount');
   const btnCopy = document.getElementById('btnCopy');
   const btnDownload = document.getElementById('btnDownload');
   const historyList = document.getElementById('historyList');
   const btnClearHistory = document.getElementById('btnClearHistory');
+  const chkShowBadge = document.getElementById('chkShowBadge');
   const chkWatermark = document.getElementById('chkWatermark');
   const chkAutoReload = document.getElementById('chkAutoReload');
   const chkLaser = document.getElementById('chkLaser');
   const btnOpenTest = document.getElementById('btnOpenTest');
+  const btnOpenWelcome = document.getElementById('btnOpenWelcome');
   const toast = document.getElementById('toast');
   const presetChips = document.querySelectorAll('.chip');
 
+  const hasChromeStorage = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local;
   let currentQrDataUrl = '';
   let activeHistoryText = '';
+  let toastTimer = null;
+  let mascotTimer = null;
 
-  // Show Toast
   function showToast(message) {
     toast.textContent = message;
     toast.classList.add('show');
-    setTimeout(() => {
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
       toast.classList.remove('show');
     }, 2200);
   }
 
-  // Update Character Count
   function updateCharCount() {
-    const len = qrTextInput.value.length;
-    charCount.textContent = `${len} karakter`;
+    charCount.textContent = `${qrTextInput.value.length} karakter`;
   }
   qrTextInput.addEventListener('input', updateCharCount);
 
-  // Update Status UI
+  function setMascotState(state) {
+    if (!popupMascot) return;
+    popupMascot.dataset.state = state;
+  }
+
+  function pulseMascotScan() {
+    setMascotState('scan');
+    if (mascotTimer) clearTimeout(mascotTimer);
+    mascotTimer = setTimeout(() => {
+      setMascotState(toggleBypass.checked ? 'live' : 'off');
+    }, 1100);
+  }
+
   function updateStatusUI(isEnabled) {
     toggleBypass.checked = isEnabled;
     if (isEnabled) {
       statusLabel.textContent = 'AKTIF';
       statusLabel.className = 'status-badge status-on';
       streamIndicator.classList.remove('hidden');
+      setMascotState('live');
     } else {
       statusLabel.textContent = 'OFF';
       statusLabel.className = 'status-badge status-off';
       streamIndicator.classList.add('hidden');
+      setMascotState('off');
     }
   }
 
-  // Generate QR Code as Data URL using QRCode library
   function createQrDataUrl(text) {
     return new Promise((resolve, reject) => {
       try {
@@ -63,9 +78,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         tempDiv.style.display = 'none';
         document.body.appendChild(tempDiv);
 
-        // Generate QR code with high error correction (H)
-        const qrcode = new QRCode(tempDiv, {
-          text: text,
+        new QRCode(tempDiv, {
+          text,
           width: 512,
           height: 512,
           colorDark: '#000000',
@@ -73,24 +87,23 @@ document.addEventListener('DOMContentLoaded', async () => {
           correctLevel: QRCode.CorrectLevel.H
         });
 
-        // Wait a tick for canvas rendering
         setTimeout(() => {
           const canvas = tempDiv.querySelector('canvas');
           if (canvas) {
             const dataUrl = canvas.toDataURL('image/png');
             document.body.removeChild(tempDiv);
             resolve(dataUrl);
-          } else {
-            const img = tempDiv.querySelector('img');
-            if (img && img.src) {
-              const dataUrl = img.src;
-              document.body.removeChild(tempDiv);
-              resolve(dataUrl);
-            } else {
-              document.body.removeChild(tempDiv);
-              reject(new Error('Canvas/Img not found'));
-            }
+            return;
           }
+          const img = tempDiv.querySelector('img');
+          if (img && img.src) {
+            const dataUrl = img.src;
+            document.body.removeChild(tempDiv);
+            resolve(dataUrl);
+            return;
+          }
+          document.body.removeChild(tempDiv);
+          reject(new Error('Canvas/Img not found'));
         }, 30);
       } catch (err) {
         reject(err);
@@ -98,21 +111,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // Render QR Code in Preview Card
   function displayQrImage(dataUrl) {
     currentQrDataUrl = dataUrl;
-    qrContainer.innerHTML = '';
+    qrContainer.textContent = '';
     const img = document.createElement('img');
     img.src = dataUrl;
-    img.alt = 'QR Code Preview';
+    img.alt = 'Pratinjau QR Code';
     qrContainer.appendChild(img);
   }
 
-  // Render History List
   function renderHistory(items) {
-    historyList.innerHTML = '';
+    historyList.textContent = '';
     if (!items || items.length === 0) {
-      historyList.innerHTML = '<div style="color:var(--text-muted); font-size:11px; text-align:center; padding:6px;">Belum ada riwayat</div>';
+      const empty = document.createElement('div');
+      empty.className = 'history-empty';
+      empty.textContent = 'Belum ada riwayat';
+      historyList.appendChild(empty);
       return;
     }
 
@@ -142,11 +156,41 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // Core function: Generate QR, activate bypass, save to storage
+  async function syncActiveTab(cfg, shouldReload = false) {
+    if (typeof chrome === 'undefined' || !chrome.tabs) return false;
+    try {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      const blocked = !tab || !tab.id || !tab.url ||
+        tab.url.startsWith('chrome://') ||
+        tab.url.startsWith('opera://') ||
+        tab.url.startsWith('edge://') ||
+        tab.url.startsWith('about:');
+      if (blocked) return false;
+
+      if (shouldReload) {
+        await chrome.tabs.reload(tab.id);
+        return true;
+      }
+
+      chrome.tabs.sendMessage(tab.id, { action: 'UPDATE_CONFIG', config: cfg }, (res) => {
+        if (chrome.runtime.lastError || !res) {
+          if (chrome.scripting) {
+            chrome.scripting.executeScript({
+              target: { tabId: tab.id },
+              files: ['content/inject.js'],
+              world: 'MAIN'
+            }).catch(() => {});
+          }
+        }
+      });
+    } catch (e) {}
+    return false;
+  }
+
   async function activateText(textToActivate) {
     const text = (textToActivate !== undefined ? textToActivate : qrTextInput.value).trim();
     if (!text) {
-      showToast('⚠️ Masukkan teks terlebih dahulu!');
+      showToast('Masukkan teks terlebih dahulu');
       qrTextInput.focus();
       return;
     }
@@ -156,78 +200,52 @@ document.addEventListener('DOMContentLoaded', async () => {
       displayQrImage(dataUrl);
       activeHistoryText = text;
 
-      // Update history list (max 10 items)
-      const data = await chrome.storage.local.get(['history', 'scanEffect', 'showWatermark']);
-      let history = data.history || [];
-      history = [text, ...history.filter((h) => h !== text)].slice(0, 10);
+      let history = [text];
+      if (hasChromeStorage) {
+        const data = await chrome.storage.local.get(['history']);
+        history = [text, ...(data.history || []).filter((h) => h !== text)].slice(0, 10);
+      }
 
       const newConfig = {
         enabled: true,
-        text: text,
+        text,
         qrDataUrl: dataUrl,
-        history: history,
+        history,
+        showBadge: chkShowBadge.checked,
         showWatermark: chkWatermark.checked,
         scanEffect: chkLaser.checked ? 'laser' : 'clean',
         autoReload: chkAutoReload.checked
       };
 
-      // Save state and activate
-      await chrome.storage.local.set(newConfig);
+      if (hasChromeStorage) {
+        await chrome.storage.local.set(newConfig);
+      }
 
       updateStatusUI(true);
+      pulseMascotScan();
       renderHistory(history);
 
-      // Direct sync with active tab (and auto-refresh if enabled)
       const didReload = await syncActiveTab(newConfig, chkAutoReload.checked);
-      if (didReload) {
-        showToast('🔄 Halaman Direfresh & QR Aktif!');
-      } else {
-        showToast('✅ QR Aktif & Kamera Siap!');
-      }
+      showToast(didReload ? 'Halaman dimuat ulang & QR aktif' : 'QR aktif & kamera siap');
     } catch (err) {
-      console.error('[QR Camera] Generate error:', err);
-      showToast('❌ Gagal generate QR Code');
+      console.error('[Qando] Generate error:', err);
+      showToast('Gagal membuat QR Code');
     }
   }
 
-  // Push config directly to active tab and auto-reload if requested
-  async function syncActiveTab(cfg, shouldReload = false) {
-    try {
-      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      if (tab && tab.id && tab.url && !tab.url.startsWith('chrome://') && !tab.url.startsWith('opera://') && !tab.url.startsWith('edge://') && !tab.url.startsWith('about:')) {
-        if (shouldReload) {
-          await chrome.tabs.reload(tab.id);
-          return true;
-        }
-
-        // Try messaging
-        chrome.tabs.sendMessage(tab.id, { action: 'UPDATE_CONFIG', config: cfg }, (res) => {
-          if (chrome.runtime.lastError || !res) {
-            // Content script not loaded yet on this tab, inject into main world
-            if (chrome.scripting) {
-              chrome.scripting.executeScript({
-                target: { tabId: tab.id },
-                files: ['content/inject.js'],
-                world: 'MAIN'
-              }).catch(() => {});
-            }
-          }
-        });
-      }
-    } catch (e) {}
-    return false;
-  }
-
-  // Initialize from chrome.storage
-  const stored = await chrome.storage.local.get([
-    'enabled',
-    'text',
-    'qrDataUrl',
-    'history',
-    'showWatermark',
-    'scanEffect',
-    'autoReload'
-  ]);
+  // Initialize from storage (with graceful fallback for local preview)
+  const stored = hasChromeStorage
+    ? await chrome.storage.local.get([
+        'enabled',
+        'text',
+        'qrDataUrl',
+        'history',
+        'showWatermark',
+        'showBadge',
+        'scanEffect',
+        'autoReload'
+      ])
+    : {};
 
   const isEnabled = stored.enabled ?? true;
   const initialText = stored.text || 'SAMPLE-QR-001';
@@ -235,6 +253,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   updateCharCount();
   updateStatusUI(isEnabled);
 
+  chkShowBadge.checked = stored.showBadge ?? true;
   chkWatermark.checked = stored.showWatermark ?? true;
   chkAutoReload.checked = stored.autoReload ?? true;
   chkLaser.checked = stored.scanEffect === 'laser';
@@ -245,42 +264,41 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (stored.qrDataUrl) {
     displayQrImage(stored.qrDataUrl);
   } else {
-    // Generate initial QR preview
     createQrDataUrl(initialText).then((url) => {
       displayQrImage(url);
-      chrome.storage.local.set({ qrDataUrl: url, enabled: true });
-    });
+      if (hasChromeStorage) {
+        chrome.storage.local.set({ qrDataUrl: url, enabled: isEnabled });
+      }
+    }).catch(() => {});
   }
 
-  // Event: Master Toggle Switch
   toggleBypass.addEventListener('change', async () => {
     const newState = toggleBypass.checked;
-    await chrome.storage.local.set({ enabled: newState });
+    if (hasChromeStorage) {
+      await chrome.storage.local.set({ enabled: newState });
+    }
     updateStatusUI(newState);
-    
-    // Sync with active tab (and reload if autoReload is enabled)
-    const cfg = await chrome.storage.local.get(null);
+
+    const cfg = hasChromeStorage ? await chrome.storage.local.get(null) : { enabled: newState };
     const didReload = await syncActiveTab(cfg, chkAutoReload.checked);
 
     if (newState) {
-      showToast(didReload ? '🔄 Halaman Direfresh & Bypass ON' : '🟢 Bypass Kamera DIAKTIFKAN');
+      showToast(didReload ? 'Halaman dimuat ulang & bypass aktif' : 'Bypass kamera diaktifkan');
     } else {
-      showToast(didReload ? '🔄 Halaman Direfresh & Bypass OFF' : '⚪ Bypass Kamera DINONAKTIFKAN');
+      showToast(didReload ? 'Halaman dimuat ulang & bypass nonaktif' : 'Bypass kamera dinonaktifkan');
     }
   });
 
-  // Event: Generate & Aktifkan Button
   btnGenerate.addEventListener('click', async () => {
     await activateText();
   });
 
-  // Event: Preset Chips
   presetChips.forEach((chip) => {
     chip.addEventListener('click', () => {
       let val = chip.dataset.preset;
       if (val === 'random-uuid') {
         const rand = Math.floor(1000 + Math.random() * 9000);
-        val = `QR-${Date.now().toString(36).toUpperCase()}-${rand}`;
+        val = `QANDO-${Date.now().toString(36).toUpperCase()}-${rand}`;
       }
       qrTextInput.value = val;
       updateCharCount();
@@ -288,34 +306,48 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   });
 
-  // Event: Clear Text
   btnClear.addEventListener('click', () => {
     qrTextInput.value = '';
     updateCharCount();
     qrTextInput.focus();
   });
 
-  // Event: Clear History
   btnClearHistory.addEventListener('click', async () => {
-    await chrome.storage.local.set({ history: [] });
+    if (hasChromeStorage) {
+      await chrome.storage.local.set({ history: [] });
+    }
     renderHistory([]);
     showToast('Riwayat dibersihkan');
   });
 
-  // Event: Options Checkboxes
+  chkShowBadge.addEventListener('change', async () => {
+    const isShow = chkShowBadge.checked;
+    if (hasChromeStorage) {
+      await chrome.storage.local.set({ showBadge: isShow });
+      const cfg = await chrome.storage.local.get(null);
+      await syncActiveTab(cfg, false);
+    }
+    showToast(isShow ? 'Dialog pojok diaktifkan' : 'Dialog pojok disembunyikan');
+  });
+
   chkWatermark.addEventListener('change', async () => {
-    await chrome.storage.local.set({ showWatermark: chkWatermark.checked });
+    if (hasChromeStorage) {
+      await chrome.storage.local.set({ showWatermark: chkWatermark.checked });
+    }
   });
 
   chkAutoReload.addEventListener('change', async () => {
-    await chrome.storage.local.set({ autoReload: chkAutoReload.checked });
+    if (hasChromeStorage) {
+      await chrome.storage.local.set({ autoReload: chkAutoReload.checked });
+    }
   });
 
   chkLaser.addEventListener('change', async () => {
-    await chrome.storage.local.set({ scanEffect: chkLaser.checked ? 'laser' : 'clean' });
+    if (hasChromeStorage) {
+      await chrome.storage.local.set({ scanEffect: chkLaser.checked ? 'laser' : 'clean' });
+    }
   });
 
-  // Event: Copy QR Image
   btnCopy.addEventListener('click', async () => {
     if (!currentQrDataUrl) {
       showToast('Belum ada gambar QR');
@@ -325,14 +357,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       const res = await fetch(currentQrDataUrl);
       const blob = await res.blob();
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-      showToast('📋 Gambar QR disalin ke Clipboard!');
+      showToast('Gambar QR disalin ke clipboard');
     } catch (err) {
-      console.warn('Clipboard write error:', err);
+      console.warn('[Qando] Clipboard write error:', err);
       showToast('Gagal menyalin gambar');
     }
   });
 
-  // Event: Download QR Image
   btnDownload.addEventListener('click', () => {
     if (!currentQrDataUrl) {
       showToast('Belum ada gambar QR');
@@ -343,13 +374,22 @@ document.addEventListener('DOMContentLoaded', async () => {
       .substring(0, 24);
     const a = document.createElement('a');
     a.href = currentQrDataUrl;
-    a.download = `QR_${cleanName}.png`;
+    a.download = `Qando_${cleanName}.png`;
     a.click();
-    showToast('💾 Gambar QR diunduh');
+    showToast('Gambar QR diunduh');
   });
 
-  // Event: Open Built-in Test Scanner Page
   btnOpenTest.addEventListener('click', () => {
-    chrome.tabs.create({ url: chrome.runtime.getURL('test/test-scanner.html') });
+    if (typeof chrome !== 'undefined' && chrome.tabs) {
+      chrome.tabs.create({ url: chrome.runtime.getURL('test/test-scanner.html') });
+    }
   });
+
+  if (btnOpenWelcome) {
+    btnOpenWelcome.addEventListener('click', () => {
+      if (typeof chrome !== 'undefined' && chrome.tabs) {
+        chrome.tabs.create({ url: chrome.runtime.getURL('welcome/welcome.html') });
+      }
+    });
+  }
 });

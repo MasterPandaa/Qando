@@ -1,0 +1,17 @@
+name: Feature Request
+description: Suggest a new capability or enhancement for Qando
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      placeholder: Describe the QA, testing, or demo workflow you want to improve.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+    validations:
+      required: true

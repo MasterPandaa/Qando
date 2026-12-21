@@ -1,161 +1,197 @@
 <p align="center">
-  <a href="https://github.com/MasterPandaa/QR-Camera">
-    <img src="assets/banner.svg" alt="QR-Camera Official Hero Banner" width="100%">
+  <a href="https://github.com/MasterPandaa/Qando">
+    <img src="assets/hero-banner.png" alt="Qando — Virtual QR Camera for Instant Browser Testing" width="100%">
   </a>
 </p>
 
+<h3 align="center">Type any text. Flip the switch. Stream a crisp 720p QR Code straight to any browser camera.</h3>
+
 <p align="center">
-  <b>Browser MediaStream QA Injector & Virtual Barcode Emulator</b>
+  A free, private Manifest V3 browser extension for <b>Chrome, Opera, Edge, Brave, and Firefox</b>.<br>
+  No phone. No printed barcodes. No OBS setup. 100% local &amp; offline in your browser.
 </p>
 
 <p align="center">
-  <a href="#-quickstart"><b>⚡ Quickstart</b></a> &nbsp;&bull;&nbsp;
-  <a href="#-core-features"><b>✨ Features</b></a> &nbsp;&bull;&nbsp;
-  <a href="#-architecture--system-design"><b>🏛️ Architecture</b></a> &nbsp;&bull;&nbsp;
-  <a href="#-benchmarks--security"><b>📊 Benchmarks</b></a> &nbsp;&bull;&nbsp;
-  <a href="#-contributing"><b>🤝 Contributing</b></a>
+  <a href="https://github.com/MasterPandaa/Qando/releases/tag/v1.1.0"><img src="https://img.shields.io/github/v/release/MasterPandaa/Qando?style=flat-square&color=047857&label=release" alt="Release v1.1.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/MasterPandaa/Qando?style=flat-square&color=0f766e" alt="MIT License"></a>
+  <a href="https://github.com/MasterPandaa/Qando/actions/workflows/ci.yml"><img src="https://github.com/MasterPandaa/Qando/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Chrome%20%7C%20Opera%20%7C%20Edge-supported-059669?style=flat-square" alt="Chromium Browsers">
+  <img src="https://img.shields.io/badge/Firefox-supported-059669?style=flat-square" alt="Firefox">
+  <img src="https://img.shields.io/badge/Privacy-100%25%20Local%20%26%20Offline-13171b?style=flat-square" alt="100% Local and Offline">
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2ea44f.svg?style=flat-square" alt="License"></a>
-  <img src="https://img.shields.io/badge/Status-Production--Ready-2ea44f?style=flat-square" alt="Status">
-  <img src="https://img.shields.io/badge/Tests-Passing-brightgreen?style=flat-square" alt="Tests">
-  <img src="https://img.shields.io/badge/Security-SAST%20Audited-blue?style=flat-square" alt="Security">
-  <img src="https://img.shields.io/badge/Telemetry-Zero%20External-lightgrey?style=flat-square" alt="Privacy">
+  <a href="#download--install"><b>Download &amp; Install</b></a> &bull;
+  <a href="#screenshots"><b>Screenshots</b></a> &bull;
+  <a href="#who-is-qando-for"><b>Who It's For</b></a> &bull;
+  <a href="#why-qando-vs-alternatives"><b>Comparison</b></a> &bull;
+  <a href="#for-developers"><b>Developer Docs</b></a> &bull;
+  <a href="#frequently-asked-questions-faq"><b>FAQ</b></a> &bull;
+  <a href="#privacy--security"><b>Privacy</b></a>
 </p>
 
 ---
 
-## 📖 Overview & Entity Pitch
+## What is Qando?
 
-**QR-Camera** is a manifest v3 browser extension that intercepts webrtc media streams to inject synthetic qr codes and barcodes directly into virtual webcam feeds.
-
-> [!NOTE]
-> This project is maintained under the **MasterPandaa Engineering Lab** ecosystem, strictly adhering to anti-slop technical documentation standards, deterministic test verification, and clean architecture.
+**Qando** is a free, open-source **virtual QR camera browser extension** (Manifest V3) that intercepts `navigator.mediaDevices.getUserMedia()` locally and feeds a high-contrast **1280×720 @ 30 FPS QR Code video stream** into any web-based barcode or QR scanner. Instead of printing physical barcodes, holding a smartphone screen up to a laptop webcam, or installing heavy virtual camera drivers like OBS, QA testers, end-users, and developers can switch QR payloads in one click and test web scanners instantaneously.
 
 ---
 
-## 🌟 The Problem vs The Solution
+## Who is Qando For?
 
-| Dimensi | Pendekatan Konvensional | Pendekatan QR-Camera |
+| Audience | Daily Frustration Solved | What You Get in Qando |
 | :--- | :--- | :--- |
-| **Workflow Efficiency** | ❌ Manual physical scanning during web application testing is slow, non-deterministic, and impossible in headless CI/CD environments. | ⚡ **Direct media stream injection intercepts getUserMedia calls to feed pre-generated barcodes into the browser canvas seamlessly.** |
-| **Operational Reliability** | ⚠️ Camera glare, autofocus delays, and variable ambient lighting cause intermittent test flakiness. | 🎯 **Pixel-perfect mock frames delivered deterministically at 60 FPS directly into the video element.** |
-| **Privacy & Security** | 🔓 Third-party camera drivers require elevated system permissions and potential webcam spying risks. | 🛡️ **Runs entirely in the browser context with zero native binaries, zero telemetry, and local-only frame injection.** |
-| **Developer Experience** | 🐌 Requires physical hardware setups and dedicated test devices at developer desks. | 🚀 **Installs as an unpacked browser extension with instant keyboard shortcut injection.** |
+| **QA Engineers & Testers** | Holding a phone in front of a webcam 50 times a day to test check-in, inventory, or ticket scanners. | One-click **Presets**, **10-item Quick History**, and real-time QR stream switching without reloading the page. |
+| **End-Users & Demo Presenters** | Presenting a live QR scanning workflow on Zoom/Meet or testing a web portal on a desktop with no webcam. | Clean guided **Welcome Page**, 1-click **ON/OFF** switch, and built-in **Test Scanner** — zero command line needed. |
+| **Frontend & WebRTC Developers** | Debugging `html5-qrcode`, `ZXing`, `vue-qrcode-reader`, `QuaggaJS`, or `jsQR` integration on localhost. | Transparent `MediaDevices.prototype.getUserMedia` + `enumerateDevices` hook with deterministic `720p @ 30 FPS` frames. |
 
 ---
 
-## ✨ Core Features
+## The 5 Pains Qando Solves
 
-1. **MediaStream Interception** (`WebRTC getUserMedia API`):
-   - Intercepts navigator.mediaDevices.getUserMedia calls to replace live video tracks with synthetic canvas streams.
-
-2. **Custom QR Generator** (`Canvas 2D Context`):
-   - Generates high-contrast QR codes and Data Matrix payloads on the fly from arbitrary string input.
-
-3. **Playback Injection** (`HTML5 Video Loop`):
-   - Supports looping pre-recorded MP4/WebM test footage directly into the virtual camera buffer.
-
-4. **Headless Test Automation** (`Playwright & Puppeteer`):
-   - Provides programmatic injection hooks for automated end-to-end testing pipelines.
+| Without Qando | With Qando |
+| :--- | :--- |
+| Generate QR on an external site → send image to phone → point phone at laptop camera → fight glare & autofocus. | Type text in the Qando popup → click **Generate & Activate** → scanner reads it in milliseconds. |
+| Switching test payloads requires regenerating images or swapping paper printouts. | Click any item in **Quick History** or **Presets** — the live video feed updates immediately without reloading the tab. |
+| Installing heavy virtual camera software (OBS / ManyCam) eats hundreds of MBs of RAM and needs OS drivers. | Pure browser Manifest V3 extension — zero OS drivers, zero external APIs, negligible memory footprint. |
+| Hard to tell whether a page is using your real webcam or a virtual feed. | Optional **on-screen status pill** (`Qando: SAMPLE-QR-001`) + **toolbar ON/OFF badge** + **Living SVG mascot**. |
+| Unsure if a scanner bug is in your app or your webcam feed. | Built-in **Qando Test Scanner** (`test/test-scanner.html`) verifies `BarcodeDetector` & virtual stream independently. |
 
 ---
 
-## 🏛️ Architecture & System Design
+## Screenshots
 
-<p align="center">
-  <img src="assets/banner-architecture.svg" alt="QR-Camera Architecture & System Design Banner" width="100%">
-</p>
-
-The system follows a modular pipeline ensuring clear separation of concerns, testability, and deterministic performance.
-
-### Component Breakdown
-
-| Komponen | Layer | Teknologi | Peran & Deskripsi Teknis |
-| :--- | :--- | :--- | :--- |
-| **Entry Point** | Interface | `Manifest V3 Content Script` | Handles user interaction, input validation, and request routing |
-| **Core Engine** | Business Logic | `WebRTC Canvas Stream Pipe` | Executes core state processing, computational logic, and transformations |
-| **Data Layer** | Persistence | `Chrome Storage Local Cache` | Manages transactional data storage, caching, and state integrity |
-| **Security Gate** | Audit & Guard | `Isolated World DOM Interceptor` | Enforces input sanitization, access boundaries, and zero telemetry |
+<table>
+  <tr>
+    <td width="38%" align="center">
+      <img src="assets/screenshots/popup.png" alt="Qando Extension Popup UI with Living Mascot and Live QR Stream Preview" width="100%">
+      <br><sub><b>Extension Popup</b> — Master toggle, presets, live QR preview &amp; quick history</sub>
+    </td>
+    <td width="62%" align="center">
+      <img src="assets/screenshots/welcome.png" alt="Qando Onboarding Welcome Page with 3 Visual Steps and Live Settings" width="100%">
+      <br><sub><b>Welcome &amp; Onboarding</b> — Visual 3-step guide &amp; live stream settings preview</sub>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="assets/screenshots/test-scanner.png" alt="Qando Built-in Test Scanner with Demo QR and Normal Camera Toggle" width="100%">
+      <br><sub><b>Built-in Test Scanner</b> — Toggle <b>Buka/Tutup Kamera</b> &amp; switch <b>Demo QR ↔ Normal Camera</b> live</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## ⚡ Quickstart
+## Download & Install
 
-### Prasyarat Sistem
-- Google Chrome >= 115, Microsoft Edge, or Brave Browser
-- Node.js >= 18.0 (optional, for running extension test suites)
+### Option A: End-Users (Fastest — No Git Required)
+1. Download **`Qando-v1.1.0.zip`** from the [Latest Release](https://github.com/MasterPandaa/Qando/releases/latest) and extract the folder.
+2. Open your browser's extensions page:
+   - **Chrome / Brave**: `chrome://extensions`
+   - **Opera / Opera GX**: `opera://extensions`
+   - **Microsoft Edge**: `edge://extensions`
+3. Turn on **Developer mode** (top-right toggle).
+4. Click **Load unpacked** and select the extracted `Qando` folder.
+5. The **Qando Welcome Page** opens automatically — pin the Qando icon to your toolbar and click **Coba Test Scanner**.
 
-### 1. Kloning & Pemasangan Dependensi
+### Option B: Mozilla Firefox
+1. Download and extract **`Qando-v1.1.0.zip`** (or clone the repo).
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Click **Load Temporary Add-on...** and select `manifest.json`.
+
+### Option C: Developers (Clone from Source)
 ```bash
-git clone https://github.com/MasterPandaa/QR-Camera.git
-cd QR-Camera
-# No build step required for standalone extension
-```
-
-### 2. Konfigurasi Lingkungan
-```bash
-# Navigate to chrome://extensions or edge://extensions
-# Enable 'Developer mode' toggle in top right
-# Click 'Load unpacked' and select the QR-Camera folder
-```
-
-### 3. Menjalankan Aplikasi
-```bash
-# Open any web app requesting camera access
-# Click the QR-Camera icon in the browser toolbar
-# Type or select a QR payload to immediately inject into the video stream
-```
-Akses layanan pada `chrome://extensions`.
-
----
-
-## 📊 Benchmarks & Security Assurance
-
-- ⚡ **Execution Performance**: `Sub-2ms frame injection latency, 60 FPS rendering pipeline, 100% black-box test pass rate.`
-- 🛡️ **SAST Security Clearance**: Audited against common vulnerability patterns (OWASP Top 10 / Bandit / Semgrep). High/Critical Vulnerabilities: 0.
-- 🔒 **Data Privacy**: Local-first or strictly isolated operational context with zero undisclosed external telemetry.
-
----
-
-## 📦 Directory Structure
-
-```text
-QR-Camera/
-├── assets/
-│   ├── banner.svg                  # Official Hero Banner
-│   └── banner-architecture.svg     # Architecture & Stream Flow Banner
-├── background/
-│   └── service-worker.js           # Manifest V3 service worker lifecycle
-├── content/
-│   ├── inject.js                   # WebRTC stream hook injection script
-│   └── content.js                  # DOM communication bridge
-├── icons/                          # Extension toolbar and webstore icons
-├── popup/
-│   ├── popup.html                  # Injection controller UI
-│   └── popup.js                    # Payload generator and selector logic
-├── manifest.json                   # Chrome Extension Manifest V3 configuration
-└── README.md                       # Official technical documentation
+git clone https://github.com/MasterPandaa/Qando.git
+cd Qando
+# Load this directory via "Load unpacked" in chrome://extensions
 ```
 
 ---
 
-## 🤝 Contributing & Community
+## Why Qando vs Alternatives
 
-Contributions, issue reports, and technical discussions are welcome:
-1. Fork the repository.
-2. Create a feature branch (`git checkout -b feature/NewFeature`).
-3. Commit your changes (`git commit -m "feat: Implement new capability"`).
-4. Push to your branch (`git push origin feature/NewFeature`).
-5. Open a Pull Request with verifiable test evidence.
+| Capability | **Qando (Browser Extension)** | Phone / Printed QR | OBS Virtual Camera |
+| :--- | :---: | :---: | :---: |
+| **Setup Time** | **< 30 seconds** | 2–5 minutes per code | 10–15 minutes + driver install |
+| **Works Without Physical Webcam** | **Yes** | No | Yes |
+| **Real-Time Text-to-QR Switch** | **Instant (1 click)** | Manual | Manual scene/image swap |
+| **OS Drivers / Heavy App Needed** | **None (100% Browser)** | Physical phone/printer | Desktop app + virtual driver |
+| **Offline & Zero Telemetry** | **Yes (100% Local)** | Depends on QR site | Yes |
+| **Built-in QR Verifier Page** | **Included** | No | No |
 
 ---
 
-## 📄 License & Maintainer
+## For Developers
 
-Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for complete terms.
+### How It Works (Architecture)
 
-Engineered and maintained by:  
-**Muhammad Luthfi Abdillah** ([@MasterPandaa](https://github.com/MasterPandaa))  
-[Portfolio](https://portofolio-luthfi.up.railway.app) &bull; [LinkedIn](https://www.linkedin.com/in/luthfiabdl/) &bull; [Kaggle](https://www.kaggle.com/pandaa12) &bull; [Email](mailto:luthfiabd.14@gmail.com)
+```mermaid
+flowchart LR
+    Popup["Popup / Welcome UI\n(chrome.storage.local)"] --> Bridge["Isolated Bridge\n(content/isolated.js)"]
+    Bridge --> Hook["MAIN World Hook\n(content/inject.js)"]
+    Hook --> Canvas["HD Canvas Renderer\n(1280x720 @ 30 FPS)"]
+    Canvas --> Stream["captureStream(30)\nMediaStreamTrack"]
+    Stream --> App["Target Web Scanner\n(ZXing / html5-qrcode / jsQR)"]
+```
+
+- **Dual-World Injection**: `content/isolated.js` syncs extension configuration from `chrome.storage.local` to the page via DOM attributes and `CustomEvent` / `window.postMessage`, while `content/inject.js` runs in `"world": "MAIN"` at `document_start` to intercept both `MediaDevices.prototype.getUserMedia` and `navigator.mediaDevices.getUserMedia` (plus `enumerateDevices()`).
+- **30 FPS Frame Heartbeat**: A 2×2 corner modulation pixel keeps `canvas.captureStream(30)` emitting active frames continuously so strict scanner libraries never stall on static frames.
+- **Trusted Types Safe**: On-screen status badges are constructed strictly with `document.createElement` and `textContent` (zero `innerHTML`) to avoid TrustedHTML CSP errors on hardened sites.
+
+### Codebase at a Glance
+- `manifest.json` (~63 lines): Manifest V3 config for Chromium & Firefox Gecko (`>= 109.0`).
+- `content/inject.js` (~488 lines): `getUserMedia` / `enumerateDevices` hook, 720p HD QR canvas renderer, laser scanline, and TrustedHTML-safe floating badge.
+- `content/isolated.js` (~90 lines): Isolated-world storage bridge to MAIN world.
+- `popup/popup.html`, `popup.css`, `popup.js`: Main popup UI, preset chips, 10-item history, copy/download PNG, and reactive Living SVG mascot.
+- `welcome/welcome.html`, `welcome.css`, `welcome.js`: First-install onboarding page with visual steps and live stream settings preview.
+- `test/test-scanner.html`, `test-scanner.css`, `test-scanner.js`: Built-in `BarcodeDetector` QA verifier with **Buka/Tutup Kamera** and **Demo QR ↔ Kamera Normal** toggles.
+- `background/service-worker.js` (~76 lines): Toolbar `ON`/`OFF` badge manager and first-install welcome trigger.
+- `assets/`: Self-hosted `Manrope` & `JetBrains Mono` WOFF2 fonts, shared design tokens (`qando-tokens.css`), and unified mascot motion (`qando-mascot.css`).
+
+### Scope & Honest Caveats
+- **Browser-scoped**: Qando intercepts browser `getUserMedia()` calls (web apps). It does not create an OS-level DirectShow/AVFoundation webcam for native desktop apps like Zoom Desktop.
+- **Protected browser pages**: Chrome/Edge/Opera block content script injection on internal `chrome://`, `edge://`, `opera://`, and Web Store pages by browser security design.
+- **Native `BarcodeDetector` availability**: The built-in Test Scanner uses the browser's native `BarcodeDetector` API when available (Chrome/Edge/Opera) and falls back to live video stream verification on browsers without native `BarcodeDetector`.
+
+---
+
+## Frequently Asked Questions (FAQ)
+
+<details>
+<summary><b>How do I test a QR code scanner in Chrome or Opera without a physical camera?</b></summary>
+Install Qando, type any text or URL into the popup, and click <b>Generate &amp; Aktifkan</b>. Qando injects a virtual 720p QR code video stream into <code>getUserMedia()</code> so any web QR scanner reads it even on a desktop with no webcam attached.
+</details>
+
+<details>
+<summary><b>Which JavaScript QR &amp; barcode scanner libraries work with Qando?</b></summary>
+Qando works out of the box with <code>html5-qrcode</code>, <code>@zxing/browser</code> (ZXing), <code>vue-qrcode-reader</code>, <code>jsQR</code>, <code>QuaggaJS</code>, <code>qr-scanner</code>, and the browser's native <code>BarcodeDetector</code> API.
+</details>
+
+<details>
+<summary><b>Does Qando disable my real webcam permanently?</b></summary>
+No. Flip the master switch in the Qando popup to <b>OFF</b> (or click <b>Stop (Kamera Normal)</b> in Test Scanner) and your browser immediately returns to your physical webcam.
+</details>
+
+<details>
+<summary><b>Is my QR data sent to any server?</b></summary>
+Never. Qando runs 100% locally inside your browser with zero external network requests, zero analytics, and zero third-party APIs.
+</details>
+
+---
+
+## Privacy & Security
+
+- **Zero External Network Calls**: All QR generation (`qrcode.min.js`), self-hosted fonts (`assets/fonts/`), and canvas video streams run completely offline.
+- **Minimal Permissions**: Uses only `storage`, `tabs`, `activeTab`, and `scripting` to sync settings and inject the virtual camera hook when enabled.
+- Found a vulnerability? Please review [SECURITY.md](SECURITY.md).
+
+---
+
+## Contributing & License
+
+Contributions, feedback, and issue reports are warmly welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
+
+Distributed under the [MIT License](LICENSE) by **[@MasterPandaa](https://github.com/MasterPandaa)**.
+
+<sub>*Disclaimer: Qando is an independent open-source project and is not affiliated with or endorsed by Google, Opera, Microsoft, or Mozilla.*</sub>

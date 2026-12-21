@@ -1,0 +1,53 @@
+name: CI — Extension Verification
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    name: Validate Manifest, Scripts & Assets
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Validate manifest.json & required files
+        run: |
+          node -e '
+            const fs = require("fs");
+            const m = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+            if (m.manifest_version !== 3) throw new Error("Expected manifest_version 3");
+            const required = [
+              "icons/icon.svg",
+              "icons/icon16.png",
+              "icons/icon48.png",
+              "icons/icon128.png",
+              "popup/popup.html",
+              "welcome/welcome.html",
+              "test/test-scanner.html",
+              "assets/hero-banner.png",
+              "assets/screenshots/popup.png",
+              "assets/screenshots/welcome.png",
+              "assets/screenshots/test-scanner.png"
+            ];
+            for (const f of required) {
+              if (!fs.existsSync(f)) throw new Error("Missing required file: " + f);
+            }
+            console.log("Manifest v" + m.version + " and " + required.length + " required assets verified.");
+          '
+
+      - name: Syntax check all JavaScript files
+        run: |
+          for f in popup/popup.js welcome/welcome.js test/test-scanner.js content/inject.js content/isolated.js background/service-worker.js; do
+            node --check "$f"
+          done
+          echo "All 6 JavaScript modules passed syntax verification."
